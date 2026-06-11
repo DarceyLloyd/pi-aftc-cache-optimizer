@@ -2,6 +2,14 @@
 
 > Cache diagnostics for [pi](https://pi.dev) — dual hit rates, absolute splits, tool costs, and prefix-churn attribution in a 4-line dark-background footer.
 
+[![GitHub release](https://img.shields.io/github/v/release/DarceyLloyd/pi-aftc-cache-optimizer)](https://github.com/DarceyLloyd/pi-aftc-cache-optimizer/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+```bash
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
+```
+
+See [Installation](#installation) below for all options (project-local, latest-track, source-dev, try-without-install).
+
 ---
 
 ## Preview
@@ -62,29 +70,43 @@ When the cache prefix changes between turns, line 4 flags the reason:
 
 ## Installation
 
-### From a local directory (development / testing)
+### From GitHub (recommended)
 
 ```bash
-pi install ./pi-aftc-cache-optimizer -l
-```
+# Pinned to the v1.0.0 release tag — recommended for stability
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
 
-The `-l` flag installs it as a **project-local** package (in `.pi/` of your current project). Without `-l`, it installs globally to `~/.pi/agent/`.
-
-When iterating on the source code, run `/reload` in pi to pick up changes without restarting.
-
-### From a git repository
-
-```bash
+# Or, track the latest commit on main (gets new features, can break)
 pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer
 ```
 
-### From npm (when published)
+The package is cloned into `~/.pi/agent/git/github.com/DarceyLloyd/pi-aftc-cache-optimizer/` (global) or `.pi/git/github.com/DarceyLloyd/pi-aftc-cache-optimizer/` (project-local, see below).
+
+Add `-l` to either command to install **project-local** (in `.pi/` of your current project) instead of globally (in `~/.pi/agent/`):
 
 ```bash
-pi install npm:pi-aftc-cache-optimizer
-# or, once published to npm under a scope:
-# pi install npm:@darceylloyd/pi-aftc-cache-optimizer
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0 -l
 ```
+
+### Try it without installing
+
+```bash
+pi -e git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
+```
+
+Loads the extension into a temporary directory for the current run only — nothing is written to your settings. Great for eval before committing.
+
+### From a local clone (development / hacking on the source)
+
+```bash
+# If you've cloned the repo:
+pi install ./pi-aftc-cache-optimizer -l
+
+# Or with an absolute path:
+pi install /w/Dev/pi-aftc-cache-optimizer
+```
+
+Local paths point at your working copy, so edits to `extensions/cache-optimizer.ts` are picked up after `/reload` in pi — no reinstall needed.
 
 ### Verifying installation
 
@@ -92,18 +114,24 @@ pi install npm:pi-aftc-cache-optimizer
 pi list
 ```
 
-You should see `pi-aftc-cache-optimizer` listed under either "User packages" (global) or "Project packages" (local).
+You should see `pi-aftc-cache-optimizer` listed under **User packages** (global) or **Project packages** (local). Then run `pi` and the footer should appear on the first turn.
 
-### Upgrading after publishing a new version to npm
+### Upgrading
 
 ```bash
-pi update pi-aftc-cache-optimizer          # update package
-pi update pi-aftc-cache-optimizer --self   # update pi itself
+# If you installed a pinned tag (@v1.0.0), move to a newer tag:
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.1
+
+# If you installed without a tag (tracking main), just update:
+pi update --extensions
+
+# Update pi itself separately:
+pi update --self
 ```
 
-### A note on pnpm
+### A note on pnpm / npm
 
-If you use **pnpm** for your own projects, that's totally separate from pi's package system — pi uses its own `pi install` command and stores packages in `~/.pi/agent/` (global) or `.pi/` (local). pnpm/npm/yarn are for your project's dependencies, not for pi extensions.
+If you use **pnpm** or **npm** for your own projects, that's totally separate from pi's package system — pi uses its own `pi install` command and stores packages in `~/.pi/agent/` (global) or `.pi/` (local). pnpm/npm/yarn are for your project's dependencies, not for pi extensions. The `package.json` in this repo exists only so pi can read the `pi` manifest — the package is currently distributed via **git** (no `npm publish` has happened yet).
 
 ---
 
