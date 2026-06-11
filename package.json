@@ -1,6 +1,6 @@
 {
   "name": "pi-aftc-cache-optimizer",
-  "version": "1.0.0",
+  "version": "1.0.0-1",
   "description": "Advanced cache optimization diagnostics for pi — dual hit rates, prefix churn detection, per-tool analysis, and cache-first strategy guidance. Combines the best of pi's native cache tracking with DeepSeek-Reasonix's prefix-shape diagnostics.",
   "keywords": ["pi-package"],
   "pi": {

@@ -1,16 +1,8 @@
 # pi-aftc-cache-optimizer
 
-> Cache diagnostics for [pi](https://pi.dev) — dual hit rates, absolute splits, tool costs, and prefix-churn attribution in a 4-line dark-background footer.
+Cache diagnostics for [pi](https://pi.dev). A 4-line footer that shows your dual hit rates, absolute cache splits, tool/skill costs, and prefix-shape churn in real time.
 
 [![GitHub release](https://img.shields.io/github/v/release/DarceyLloyd/pi-aftc-cache-optimizer)](https://github.com/DarceyLloyd/pi-aftc-cache-optimizer/releases/latest) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-
-```bash
-pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
-```
-
-See [Installation](#installation) below for all options (project-local, latest-track, source-dev, try-without-install).
-
----
 
 ## Preview
 
@@ -23,171 +15,137 @@ See [Installation](#installation) below for all options (project-local, latest-t
 
 A single dark-background bar at the bottom of pi. Updated every TUI frame from live session data — no polling, no event timing issues.
 
----
+### What the four lines show
 
-## What each line shows
+| Line | Content |
+|------|---------|
+| **1** | Model + thinking level, **turn** hit rate (latest request), **avg** hit rate (whole session), context window |
+| **2** | Total input ↑ and output ↓ tokens, absolute cache split for the last turn (`N cached / M new`), total cost, turn count |
+| **3** | Active tool count + their total prefix token cost, skill/memory tool count + their token cost |
+| **4** | Prefix shape status (`stable` / `⚠ changed: tools` / `⚠ changed: system` / `⚠ changed: compaction`), current git branch |
 
-| # | Section | What you see |
-|---|---------|--------------|
-| **1** | **Model** | Model name + thinking level (e.g. `MiniMax-M3 · high`) |
-|   | **Cache rates** | Two hit rates: `turn` (latest request) and `avg` (whole session) |
-|   | **Context** | Context window size (e.g. `1M window`) |
-| **2** | **I/O** | Total input ↑ and output ↓ tokens |
-|   | **Cache split** | Absolute split for the last turn: `N cached / M new` |
-|   | **Cost** | Total session cost + turn count |
-| **3** | **Tools** | Active tool count + total prefix token budget |
-|   | **Skills** | Count of skill/memory tools + their combined token cost |
-| **4** | **Shape** | `stable` / `⚠ changed: tools` / `⚠ changed: system` / `no data yet` |
-|   | **Branch** | Current git branch (e.g. `(main)`) |
+The **turn** rate is volatile (spikes when the prefix is warm, drops when it changes). The **avg** rate is steady and survives compaction, so it's the one to watch long-term.
 
-When the cache prefix changes between turns, line 4 flags the reason:
-`⚠ changed: tools` (tool schema changed) · `⚠ changed: system` (system prompt changed) · `⚠ changed: compaction` (session was compacted).
+### The two hit rates
 
----
+| Rate | Formula | What it tells you |
+|------|---------|-------------------|
+| `turn` | `cacheRead ÷ (cacheRead + input)` for the latest request | Is *this* turn cached? |
+| `avg` | `Σ cacheRead ÷ Σ(cacheRead + input)` across the session | How well is caching working overall? |
 
-## The two hit rates
-
-| Rate | Formula | Behavior |
-|------|---------|----------|
-| `turn XX%` | `cacheRead ÷ (cacheRead + input)` for the latest request | Volatile — spikes when the prefix is warm, drops when it changes |
-| `avg XX%` | `Σ cacheRead ÷ (Σ cacheRead + Σ input)` across the whole session | Steady — smooths across all turns, survives compaction |
-
-**Why `cacheRead + input`?** pi's `input` field is the new prompt tokens only, while `cacheRead` is the prefix tokens served from cache. The model actually processes both, so the true total prompt is their sum.
-
----
+`input` in pi's usage is the *new* prompt tokens only; `cacheRead` is the prefix served from cache. The model actually processes both, so the true total prompt is their sum.
 
 ## Slash commands
 
-| Command | What it does | When to use it |
-|---------|--------------|---------------|
-| `/cache-profile` | Per-tool token costs with bar charts, prefix shape hashes, system prompt size, churn analysis, cost summary | Find which tools bloat your prefix, audit your cache shape |
-| `/cache-stats` | Turns, total input/output, cache read/write, hit rates, cost, prefix hashes, last churn reason | Get a complete picture of session cache performance |
-| `/cache-footer` | Shows or hides the footer bar | Toggle off for more screen space, back on to see stats |
-| `/cache-reset` | Zeros all accumulators — tokens, cost, turns, churn tracking | Benchmark a different prompt strategy |
-| `/skill:cache-audit` | Teaches the model to audit its own cache — runs the commands and explains results | Let the model diagnose cache issues automatically |
+| Command | What it does |
+|---------|--------------|
+| `/cache-profile` | Per-tool token costs with bar charts, prefix shape hashes, system prompt size, churn analysis |
+| `/cache-stats` | Turns, I/O, cache read/write, hit rates, cost, prefix hashes, last churn reason |
+| `/cache-footer` | Show or hide the footer bar |
+| `/cache-reset` | Zero all accumulators (tokens, cost, turns, churn) — for benchmarking a fresh strategy |
+| `/skill:cache-audit` | Teaches the model to audit its own cache and explain the results |
 
----
-
-## Installation
-
-### From GitHub (recommended)
+## Install
 
 ```bash
-# Pinned to the v1.0.0 release tag — recommended for stability
-pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
-
-# Or, track the latest commit on main (gets new features, can break)
-pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer
+# Pinned to a release tag — recommended for stability
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0-1
 ```
 
-The package is cloned into `~/.pi/agent/git/github.com/DarceyLloyd/pi-aftc-cache-optimizer/` (global) or `.pi/git/github.com/DarceyLloyd/pi-aftc-cache-optimizer/` (project-local, see below).
-
-Add `-l` to either command to install **project-local** (in `.pi/` of your current project) instead of globally (in `~/.pi/agent/`):
+Add `-l` to install **project-local** (in `.pi/`) instead of globally (in `~/.pi/agent/`):
 
 ```bash
-pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0 -l
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0-1 -l
 ```
 
 ### Try it without installing
 
 ```bash
-pi -e git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0
+pi -e git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.0-1
 ```
 
-Loads the extension into a temporary directory for the current run only — nothing is written to your settings. Great for eval before committing.
+Loads the extension into a temp dir for the current run only — nothing written to your settings.
 
-### From a local clone (development / hacking on the source)
+### From a local clone (dev)
 
 ```bash
-# If you've cloned the repo:
-pi install ./pi-aftc-cache-optimizer -l
-
-# Or with an absolute path:
-pi install /w/Dev/pi-aftc-cache-optimizer
+pi install /w/Dev/pi-aftc-cache-optimizer -l
 ```
 
-Local paths point at your working copy, so edits to `extensions/cache-optimizer.ts` are picked up after `/reload` in pi — no reinstall needed.
+Edits to `extensions/cache-optimizer.ts` are picked up by `/reload` — no reinstall needed.
 
-### Verifying installation
+### Verify
 
 ```bash
 pi list
 ```
 
-You should see `pi-aftc-cache-optimizer` listed under **User packages** (global) or **Project packages** (local). Then run `pi` and the footer should appear on the first turn.
+You should see `pi-aftc-cache-optimizer` under **User packages** (global) or **Project packages** (local). Then run `pi` and the footer appears on the first turn.
 
-### Upgrading
+## Update
+
+Pick the pattern that matches how you originally installed.
+
+### If you installed a pinned tag (the default)
+
+Re-run `pi install` with the new tag. That updates the ref in your settings and reconciles the clone.
 
 ```bash
-# If you installed a pinned tag (@v1.0.0), move to a newer tag:
+# v1.0.0-1 -> v1.0.1
 pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v1.0.1
 
-# If you installed without a tag (tracking main), just update:
-pi update --extensions
-
-# Update pi itself separately:
-pi update --self
+# v1.0.0 -> v2.0.0 (major bump — check the release notes first)
+pi install git:github.com/DarceyLloyd/pi-aftc-cache-optimizer@v2.0.0
 ```
 
-### A note on pnpm / npm
+Add `-l` if you installed locally.
 
-If you use **pnpm** or **npm** for your own projects, that's totally separate from pi's package system — pi uses its own `pi install` command and stores packages in `~/.pi/agent/` (global) or `.pi/` (local). pnpm/npm/yarn are for your project's dependencies, not for pi extensions. The `package.json` in this repo exists only so pi can read the `pi` manifest — the package is currently distributed via **git** (no `npm publish` has happened yet).
+### If you want "always the latest release"
 
----
-
-## Usage
-
-Start pi — the footer appears automatically:
+There is no auto-track-latest-tag mode in pi for git packages — refs must be pinned. The closest is to re-run the install pointing at the new tag each time you want to update. To find the latest tag:
 
 ```bash
-pi
+gh release list --repo DarceyLloyd/pi-aftc-cache-optimizer --limit 1
+# or visit https://github.com/DarceyLloyd/pi-aftc-cache-optimizer/releases/latest
 ```
 
-If you update the extension code, run `/reload` in pi to pick up changes.
-
-### Console logging
-
-After each turn:
-```
-[cache-optimizer] turn: 1.7k tok · in 668 (4.4K cached/0 new) · out 986 · $0.0030
-```
-
-Prefix churn:
-```
-[cache-optimizer] prefix churn: tools
-[cache-optimizer] compaction — shape reset
-```
-
----
-
-## Reading the numbers
-
-| Situation | turn | avg | Meaning |
-|-----------|------|-----|---------|
-| First turn | — | — | No data yet — normal |
-| Stable prefix, 2+ turns | 70–95% | Climbing | Cache working well |
-| After adding/removing skill | Drops | Drops slowly | Prefix changed; warms up over next turns |
-| After compaction | Drops | Steady | Normal reset; aggregate survives |
-| Both low | <30% | <30% | Something keeps breaking cache — check line 4 for ⚠ |
-
----
-
-## Uninstallation
+### If you installed from a local clone (dev)
 
 ```bash
-pi remove pi-aftc-cache-optimizer -l    # local
-pi remove pi-aftc-cache-optimizer        # global
+cd /w/Dev/pi-aftc-cache-optimizer
+git pull
+```
+
+Then `/reload` in pi.
+
+## Uninstall
+
+```bash
+pi remove pi-aftc-cache-optimizer      # global
+pi remove pi-aftc-cache-optimizer -l   # local
 ```
 
 Then `/reload` or restart pi.
 
----
+## Reading the numbers
 
-## How it works
+| Situation | `turn` | `avg` | Meaning |
+|-----------|--------|-------|---------|
+| First turn | — | — | No data yet — normal |
+| Stable prefix, 2+ turns | 70–95% | Climbing | Cache working well |
+| After adding/removing a skill | Drops | Drops slowly | Prefix changed; warms up over the next few turns |
+| After compaction | Drops | Steady | Normal reset; aggregate survives |
+| Both low | <30% | <30% | Something keeps breaking cache — check line 4 for the ⚠ reason |
 
-- **Cache shape hashing** — system prompt + tool schemas hashed (FNV-1a) every turn; change detection tells you which part changed
-- **Session accumulation** — tokens/cost/turns summed across the session; survives compaction so the aggregate rate stays steady
-- **Footer rendering** — `setFooter()` with `theme.bg("customMessageBg")` dark background; renders every TUI frame from live data
+## Console logging
+
+After each turn, you'll also see in the console:
+
+```
+[cache-optimizer] turn: 1.7k tok · in 668 (4.4K cached/0 new) · out 986 · $0.0030
+[cache-optimizer] prefix churn: tools
+[cache-optimizer] compaction — shape reset
+```
 
 ## Requirements
 
@@ -196,4 +154,4 @@ Then `/reload` or restart pi.
 
 ## License
 
-MIT
+[MIT](./LICENSE)
